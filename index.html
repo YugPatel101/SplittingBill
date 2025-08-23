@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bill Split</title>
+<style>
+    :root {
+        --spotify-green: #1DB954;
+        --spotify-dark: #121212;
+        --spotify-light-dark: #181818;
+        --spotify-lighter-dark: #282828;
+        --spotify-text: #FFFFFF;
+        --spotify-subtext: #B3B3B3;
+    }
+
+    body {
+        font-family: 'Circular', 'Segoe UI', Tahoma, sans-serif;
+        background-color: var(--spotify-dark);
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+        color: var(--spotify-text);
+    }
+
+    .container {
+        background: var(--spotify-light-dark);
+        margin-top: 40px;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0px 8px 30px rgba(0,0,0,0.3);
+        width: 90%;
+        max-width: 500px;
+        animation: fadeIn 0.5s ease-in-out;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .container::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--spotify-green);
+    }
+
+    h1 {
+        text-align: center;
+        color: var(--spotify-text);
+        font-size: 2rem;
+        margin-bottom: 25px;
+        font-weight: 700;
+    }
+
+    label {
+        font-weight: 600;
+        display: block;
+        margin-top: 15px;
+        color: var(--spotify-subtext);
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 12px;
+        margin-top: 8px;
+        background: var(--spotify-lighter-dark);
+        border: 1px solid #333;
+        border-radius: 6px;
+        font-size: 1rem;
+        color: var(--spotify-text);
+        transition: all 0.3s;
+    }
+
+    input:focus, select:focus {
+        outline: none;
+        border-color: var(--spotify-green);
+        box-shadow: 0 0 0 2px rgba(29, 185, 84, 0.3);
+    }
+
+    button {
+        margin-top: 20px;
+        padding: 12px 20px;
+        background: var(--spotify-green);
+        color: black;
+        border: none;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: 30px;
+        cursor: pointer;
+        transition: all 0.3s;
+        width: 100%;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    button:hover {
+        background: #1ed760;
+        transform: scale(1.02);
+    }
+
+    .result {
+        background: var(--spotify-lighter-dark);
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 30px;
+        display: none;
+        border-left: 4px solid var(--spotify-green);
+    }
+
+    .fade-in {
+        animation: fadeIn 0.7s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    ul {
+        list-style-type: none;
+        padding: 0;
+        margin-top: 15px;
+    }
+
+    li {
+        margin-bottom: 12px;
+        padding: 10px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+    }
+
+    li::before {
+        content: "•";
+        color: var(--spotify-green);
+        margin-right: 10px;
+        font-size: 20px;
+    }
+
+    .pay {
+        font-weight: bold;
+        color: #ff6b6b;
+    }
+
+    .receive {
+        font-weight: bold;
+        color: var(--spotify-green);
+    }
+
+    .currency {
+        font-weight: bold;
+        color: var(--spotify-green);
+    }
+
+    hr {
+        border: none;
+        border-top: 1px solid rgba(255,255,255,0.1);
+        margin: 20px 0;
+    }
+
+    .quote-container {
+        margin: 30px 0;
+        padding: 20px;
+        background: var(--spotify-lighter-dark);
+        border-radius: 8px;
+        text-align: center;
+        opacity: 0.8;
+    }
+
+    .quote {
+        font-style: italic;
+        color: var(--spotify-subtext);
+        margin-bottom: 5px;
+    }
+
+    .author {
+        font-size: 0.8rem;
+        color: var(--spotify-green);
+    }
+
+    .logo {
+        text-align: center;
+        margin-bottom: 20px;
+        font-weight: 700;
+        font-size: 1.8rem;
+        color: var(--spotify-green);
+    }
+
+    .logo span {
+        color: var(--spotify-text);
+    }
+
+    .footer {
+        margin-top: 25px;
+        text-align: center;
+        font-size: 0.85rem;
+        color: var(--spotify-subtext);
+        padding-top: 10px;
+        border-top: 1px solid rgba(255,255,255,0.1);
+        opacity: 0.8;
+    }
+
+    .footer span {
+        color: var(--spotify-green);
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="logo">Bill<span>Split</span></div>
+    <h1>Split Expenses Fairly</h1>
+
+    <div id="step1">
+        <label>Number of People:</label>
+        <input type="number" id="userCount" min="2" placeholder="Enter number of people">
+        
+        <label>Currency:</label>
+        <select id="currency">
+            <option value="₹">₹ INR</option>
+            <option value="$">$ USD</option>
+            <option value="€">€ Euro</option>
+            <option value="£">£ Pound</option>
+        </select>
+        
+        <button onclick="createUserInputs()">Next</button>
+
+        <div class="quote-container">
+            <div class="quote">"Sharing is not just caring, it's also fair."</div>
+            <div class="author">- Anonymous</div>
+        </div>
+    </div>
+
+    <div id="userForm" style="display:none;">
+        <div id="userInputs"></div>
+        <button onclick="calculateSplit()">Calculate Split</button>
+
+        <div class="quote-container">
+            <div class="quote">"Fairness is not an attitude. It's a professional skill that must be developed and exercised."</div>
+            <div class="author">- Brit Hume</div>
+        </div>
+    </div>
+
+    <div id="result" class="result"></div>
+
+    <div class="footer">
+        Developed by <span>Yug Patel</span> © 2025
+    </div>
+</div>
+
+<script>
+const quotes = [
+    {
+        text: "Honesty is the first chapter in the book of wisdom.",
+        author: "Thomas Jefferson"
+    },
+    {
+        text: "Equality is the soul of liberty; there is, in fact, no liberty without it.",
+        author: "Frances Wright"
+    },
+    {
+        text: "Fairness is what justice really is.",
+        author: "Potter Stewart"
+    },
+    {
+        text: "Life is simpler when you share expenses.",
+        author: "Anonymous"
+    }
+];
+
+function getRandomQuote() {
+    return quotes[Math.floor(Math.random() * quotes.length)];
+}
+
+function createUserInputs() {
+    const count = document.getElementById("userCount").value;
+    if (count < 2) {
+        alert("Please enter at least 2 people.");
+        return;
+    }
+    const container = document.getElementById("userInputs");
+    container.innerHTML = "";
+    for (let i = 0; i < count; i++) {
+        container.innerHTML += `
+            <label>Person ${i+1} Name:</label>
+            <input type="text" id="name${i}" placeholder="Enter name">
+            <label>Amount Paid:</label>
+            <input type="number" id="paid${i}" step="0.01" placeholder="Enter amount">
+            <hr>
+        `;
+    }
+    document.getElementById("step1").style.display = "none";
+    document.getElementById("userForm").style.display = "block";
+    document.getElementById("userInputs").classList.add("fade-in");
+
+    const quote = getRandomQuote();
+    document.querySelector("#userForm .quote").textContent = `"${quote.text}"`;
+    document.querySelector("#userForm .author").textContent = `- ${quote.author}`;
+}
+
+function calculateSplit() {
+    const count = document.getElementById("userCount").value;
+    const currency = document.getElementById("currency").value;
+    let names = [];
+    let paid = [];
+    let total = 0;
+
+    for (let i = 0; i < count; i++) {
+        const name = document.getElementById("name"+i).value || `Person ${i+1}`;
+        const amount = parseFloat(document.getElementById("paid"+i).value) || 0;
+        names.push(name);
+        paid.push(amount);
+        total += amount;
+    }
+
+    const equalShare = total / count;
+    let balance = paid.map(p => p - equalShare);
+
+    let resultText = `<h3>Equal share: <span class="currency">${currency}</span>${equalShare.toFixed(2)}</h3><ul>`;
+    let i = 0, j = 0;
+
+    while (true) {
+        while (i < count && balance[i] >= 0) i++;
+        while (j < count && balance[j] <= 0) j++;
+        if (i >= count || j >= count) break;
+
+        let amount = Math.min(-balance[i], balance[j]);
+        balance[i] += amount;
+        balance[j] -= amount;
+
+        resultText += `<li><span class="pay">${names[i]}</span> needs to pay <span class="receive">${names[j]}</span> <span class="currency">${currency}</span>${amount.toFixed(2)}</li>`;
+    }
+
+    resultText += "</ul>";
+    document.getElementById("result").innerHTML = resultText;
+    document.getElementById("result").style.display = "block";
+    document.getElementById("result").classList.add("fade-in");
+    
+    document.getElementById("result").scrollIntoView({ behavior: 'smooth' });
+
+    const quote = getRandomQuote();
+    const quoteContainer = document.createElement('div');
+    quoteContainer.className = 'quote-container';
+    quoteContainer.innerHTML = `
+        <div class="quote">"${quote.text}"</div>
+        <div class="author">- ${quote.author}</div>
+    `;
+    document.getElementById("result").appendChild(quoteContainer);
+}
+</script>
+
+</body>
+</html>
